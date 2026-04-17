@@ -1,36 +1,33 @@
 # 💳 Customer Churn Prediction App
 
-A machine learning-powered web application built using **Streamlit** that predicts whether a customer is likely to churn based on their banking details.
+A machine learning-powered web application built using **Streamlit** that predicts whether a customer is likely to churn based on banking data.
 
 ---
 
 ## 🚀 Project Overview
 
-Customer churn is a critical problem in the banking sector. This project uses a trained deep learning model to analyze customer data and predict the probability of churn.
+Customer churn is a major challenge in the banking industry.
+This project uses a trained deep learning model to analyze customer information and estimate the likelihood of churn.
 
-The app provides an intuitive UI where users can input customer details and get instant predictions.
+The application provides a simple interface where users can input customer details and receive instant predictions.
 
 ---
 
 ## 🧠 Features
 
-- Real-time churn prediction
-- Clean and interactive UI (Streamlit)
-- Encoded categorical inputs (Geography, Gender)
-- Scaled numerical features
-- Probability-based output with visual indicator
+* Real-time churn prediction
+* Simple and interactive UI (Streamlit)
+* Handles categorical inputs (Geography, Gender)
+* Processes numerical features effectively
+* Displays probability-based prediction output
 
 ---
 
 ## 🛠️ Tech Stack
 
-- Python
-- Streamlit
-- TensorFlow / Keras
-- NumPy
-- Scikit-learn
-- Pickle / JSON
-
----
-
-## 📂 Project Structure
+* Python
+* Streamlit
+* TensorFlow / Keras
+* NumPy
+* Scikit-learn
+* Pickle / JSON

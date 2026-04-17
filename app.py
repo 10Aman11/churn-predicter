@@ -26,38 +26,50 @@ st.set_page_config(page_title="Churn Predictor", layout="wide")
 # -------------------- CUSTOM CSS --------------------
 st.markdown("""
     <style>
-    .main {
+    body {
         background: linear-gradient(135deg, #0f172a, #1e3a8a);
-        color: white;
     }
     .title {
-        font-size: 40px;
-        font-weight: bold;
+        font-size: 42px;
+        font-weight: 700;
         text-align: center;
         color: #60a5fa;
+        margin-bottom: 5px;
     }
     .subtitle {
         text-align: center;
-        font-size: 18px;
+        font-size: 17px;
         color: #cbd5f5;
         margin-bottom: 30px;
     }
     .card {
         background: #1e293b;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0px 6px 20px rgba(0,0,0,0.4);
+        transition: 0.3s ease;
+    }
+    .card:hover {
+        transform: scale(1.01);
+    }
+    .result-box {
         padding: 20px;
-        border-radius: 15px;
-        box-shadow: 0px 0px 15px rgba(0,0,0,0.4);
+        border-radius: 12px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: 500;
     }
     </style>
 """, unsafe_allow_html=True)
 
 # -------------------- HEADER --------------------
 st.markdown('<div class="title">Customer Churn Predictor</div>', unsafe_allow_html=True)
-st.markdown('<div class="subtitle">Predict whether a customer will leave or stay</div>', unsafe_allow_html=True)
+st.markdown('<div class="subtitle">AI-powered prediction of customer retention</div>', unsafe_allow_html=True)
 
+st.divider()
 
 # -------------------- INPUT SECTION --------------------
-col1, col2 = st.columns(2)
+col1, col2 = st.columns(2, gap="large")
 
 with col1:
     st.markdown('<div class="card">', unsafe_allow_html=True)
@@ -83,42 +95,57 @@ with col2:
 
     st.markdown('</div>', unsafe_allow_html=True)
 
-# -------------------- PREDICT BUTTON --------------------
-st.markdown("###")
+st.markdown("")
 
-if st.button("Predict Churn", use_container_width=True):
+# -------------------- BUTTON --------------------
+predict_btn = st.button("Predict Churn", use_container_width=True)
 
-    # Encode
-    geo_encoded = geo_encoder.transform([geography])[0]
-    gender_encoded = gender_encoder.transform([gender])[0]
+# -------------------- PREDICTION --------------------
+if predict_btn:
 
-    input_dict = {
-        "CreditScore": credit_score,
-        "Geography": geo_encoded,
-        "Gender": gender_encoded,
-        "Age": age,
-        "Tenure": tenure,
-        "Balance": balance,
-        "NumOfProducts": num_products,
-        "HasCrCard": has_cr_card,
-        "IsActiveMember": is_active,
-        "EstimatedSalary": salary
-    }
+    try:
+        # Encode
+        geo_encoded = geo_encoder.transform([geography])[0]
+        gender_encoded = gender_encoder.transform([gender])[0]
 
-    input_data = [input_dict[feature] for feature in feature_order]
-    input_array = np.array([input_data])
-    input_scaled = scaler.transform(input_array)
+        input_dict = {
+            "CreditScore": credit_score,
+            "Geography": geo_encoded,
+            "Gender": gender_encoded,
+            "Age": age,
+            "Tenure": tenure,
+            "Balance": balance,
+            "NumOfProducts": num_products,
+            "HasCrCard": has_cr_card,
+            "IsActiveMember": is_active,
+            "EstimatedSalary": salary
+        }
 
-    prediction = model.predict(input_scaled)[0][0]
+        input_data = [input_dict[feature] for feature in feature_order]
+        input_array = np.array([input_data])
+        input_scaled = scaler.transform(input_array)
 
-    # -------------------- RESULT --------------------
-    st.markdown("## Prediction Result")
+        prediction = float(model.predict(input_scaled)[0][0])
 
-    if prediction > 0.5:
-        st.error(f"⚠️ High Risk of Churn ({prediction:.2f})")
-        st.progress(float(prediction))
-    else:
-        st.success(f"Customer Likely to Stay ({prediction:.2f})")
-        st.progress(float(prediction))
+        st.divider()
+        st.subheader("Prediction Result")
 
-    st.markdown("---")
+        if prediction > 0.5:
+            st.markdown(
+                f'<div class="result-box" style="background:#7f1d1d;color:#fecaca;">'
+                f'High Risk of Churn<br>Probability: {prediction:.2f}</div>',
+                unsafe_allow_html=True
+            )
+        else:
+            st.markdown(
+                f'<div class="result-box" style="background:#14532d;color:#bbf7d0;">'
+                f'Customer Likely to Stay<br>Probability: {prediction:.2f}</div>',
+                unsafe_allow_html=True
+            )
+
+        st.progress(prediction)
+
+    except Exception as e:
+        st.error(f"Error: {str(e)}")
+
+st.markdown("---")
